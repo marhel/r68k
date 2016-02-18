@@ -1480,7 +1480,71 @@ lea!(lea_32_pcdi, displacement_pc, 8);
 lea!(lea_32_pcix, index_pc, 12);
 
 // Put implementation of LINK ops here
+pub fn link_16(core: &mut Core) -> Result<Cycles> {
+    let sp = if ir_ay!(core) == super::STACK_POINTER_REG {
+        core.push_sp()
+    } else {
+        let ay = ay!(core);
+        core.push_32(ay)
+    };
+    ay!(core) = sp;
+    sp!(core) = try!(effective_address::displacement(core, sp));
+    Ok(Cycles(16))
+}
+
 // Put implementation of LSL, LSR ops here
+macro_rules! lsr_8 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(8, lsr_8, $name, $src, $dst, $cycles);)
+}
+macro_rules! lsr_16 {
+    ($name:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, lsr_16, $name, 1, $dst, $cycles););
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, lsr_16, $name, $src, $dst, $cycles);)
+}
+macro_rules! lsr_32 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(32, lsr_32, $name, $src, $dst, $cycles);)
+}
+
+macro_rules! lsl_8 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(8, lsl_8, $name, $src, $dst, $cycles);)
+}
+macro_rules! lsl_16 {
+    ($name:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, lsl_16, $name, 1, $dst, $cycles););
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, lsl_16, $name, $src, $dst, $cycles);)
+}
+macro_rules! lsl_32 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(32, lsl_32, $name, $src, $dst, $cycles);)
+}
+
+lsr_8!(lsr_8_s,   quick, dy, 6);
+lsr_16!(lsr_16_s, quick, dy, 6);
+lsr_32!(lsr_32_s, quick, dy, 8);
+lsr_8!(lsr_8_r,   dx,    dy, 6);
+lsr_16!(lsr_16_r, dx,    dy, 6);
+lsr_32!(lsr_32_r, dx,    dy, 8);
+
+lsl_8!(lsl_8_s,   quick, dy, 6);
+lsl_16!(lsl_16_s, quick, dy, 6);
+lsl_32!(lsl_32_s, quick, dy, 8);
+lsl_8!(lsl_8_r,   dx,    dy, 6);
+lsl_16!(lsl_16_r, dx,    dy, 6);
+lsl_32!(lsl_32_r, dx,    dy, 8);
+
+lsl_16!(lsl_16_ai, ea_ay_ai_16, 12);
+lsl_16!(lsl_16_pi, ea_ay_pi_16, 12);
+lsl_16!(lsl_16_pd, ea_ay_pd_16, 14);
+lsl_16!(lsl_16_di, ea_ay_di_16, 16);
+lsl_16!(lsl_16_ix, ea_ay_ix_16, 18);
+lsl_16!(lsl_16_aw, ea_aw_16,    16);
+lsl_16!(lsl_16_al, ea_al_16,    20);
+
+lsr_16!(lsr_16_ai, ea_ay_ai_16, 12);
+lsr_16!(lsr_16_pi, ea_ay_pi_16, 12);
+lsr_16!(lsr_16_pd, ea_ay_pd_16, 14);
+lsr_16!(lsr_16_di, ea_ay_di_16, 16);
+lsr_16!(lsr_16_ix, ea_ay_ix_16, 18);
+lsr_16!(lsr_16_aw, ea_aw_16,    16);
+lsr_16!(lsr_16_al, ea_al_16,    20);
+
 // Put implementation of MOVE ops here
 // Put implementation of MOVEA ops here
 // Put implementation of MOVE to CCR ops here
@@ -1504,7 +1568,111 @@ lea!(lea_32_pcix, index_pc, 12);
 // Put implementation of PEA ops here
 // Put implementation of RESET ops here
 // Put implementation of ROL, ROR ops here
+macro_rules! ror_8 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(8, ror_8, $name, $src, $dst, $cycles);)
+}
+macro_rules! ror_16 {
+    ($name:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, ror_16, $name, 1, $dst, $cycles););
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, ror_16, $name, $src, $dst, $cycles);)
+}
+macro_rules! ror_32 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(32, ror_32, $name, $src, $dst, $cycles);)
+}
+
+macro_rules! rol_8 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(8, rol_8, $name, $src, $dst, $cycles);)
+}
+macro_rules! rol_16 {
+    ($name:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, rol_16, $name, 1, $dst, $cycles););
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, rol_16, $name, $src, $dst, $cycles);)
+}
+macro_rules! rol_32 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(32, rol_32, $name, $src, $dst, $cycles);)
+}
+
+ror_8!(ror_8_s,   quick, dy, 6);
+ror_16!(ror_16_s, quick, dy, 6);
+ror_32!(ror_32_s, quick, dy, 8);
+ror_8!(ror_8_r,   dx,    dy, 6);
+ror_16!(ror_16_r, dx,    dy, 6);
+ror_32!(ror_32_r, dx,    dy, 8);
+
+rol_8!(rol_8_s,   quick, dy, 6);
+rol_16!(rol_16_s, quick, dy, 6);
+rol_32!(rol_32_s, quick, dy, 8);
+rol_8!(rol_8_r,   dx,    dy, 6);
+rol_16!(rol_16_r, dx,    dy, 6);
+rol_32!(rol_32_r, dx,    dy, 8);
+
+rol_16!(rol_16_ai, ea_ay_ai_16, 12);
+rol_16!(rol_16_pi, ea_ay_pi_16, 12);
+rol_16!(rol_16_pd, ea_ay_pd_16, 14);
+rol_16!(rol_16_di, ea_ay_di_16, 16);
+rol_16!(rol_16_ix, ea_ay_ix_16, 18);
+rol_16!(rol_16_aw, ea_aw_16,    16);
+rol_16!(rol_16_al, ea_al_16,    20);
+
+ror_16!(ror_16_ai, ea_ay_ai_16, 12);
+ror_16!(ror_16_pi, ea_ay_pi_16, 12);
+ror_16!(ror_16_pd, ea_ay_pd_16, 14);
+ror_16!(ror_16_di, ea_ay_di_16, 16);
+ror_16!(ror_16_ix, ea_ay_ix_16, 18);
+ror_16!(ror_16_aw, ea_aw_16,    16);
+ror_16!(ror_16_al, ea_al_16,    20);
+
 // Put implementation of ROXL, ROXR ops here
+macro_rules! roxr_8 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(8, roxr_8, $name, $src, $dst, $cycles);)
+}
+macro_rules! roxr_16 {
+    ($name:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, roxr_16, $name, 1, $dst, $cycles););
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, roxr_16, $name, $src, $dst, $cycles);)
+}
+macro_rules! roxr_32 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(32, roxr_32, $name, $src, $dst, $cycles);)
+}
+
+macro_rules! roxl_8 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(8, roxl_8, $name, $src, $dst, $cycles);)
+}
+macro_rules! roxl_16 {
+    ($name:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, roxl_16, $name, 1, $dst, $cycles););
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(16, roxl_16, $name, $src, $dst, $cycles);)
+}
+macro_rules! roxl_32 {
+    ($name:ident, $src:ident, $dst:ident, $cycles:expr) => (impl_shift_op!(32, roxl_32, $name, $src, $dst, $cycles);)
+}
+
+roxr_8!(roxr_8_s,   quick, dy, 6);
+roxr_16!(roxr_16_s, quick, dy, 6);
+roxr_32!(roxr_32_s, quick, dy, 8);
+roxr_8!(roxr_8_r,   dx,    dy, 6);
+roxr_16!(roxr_16_r, dx,    dy, 6);
+roxr_32!(roxr_32_r, dx,    dy, 8);
+
+roxl_8!(roxl_8_s,   quick, dy, 6);
+roxl_16!(roxl_16_s, quick, dy, 6);
+roxl_32!(roxl_32_s, quick, dy, 8);
+roxl_8!(roxl_8_r,   dx,    dy, 6);
+roxl_16!(roxl_16_r, dx,    dy, 6);
+roxl_32!(roxl_32_r, dx,    dy, 8);
+
+roxl_16!(roxl_16_ai, ea_ay_ai_16, 12);
+roxl_16!(roxl_16_pi, ea_ay_pi_16, 12);
+roxl_16!(roxl_16_pd, ea_ay_pd_16, 14);
+roxl_16!(roxl_16_di, ea_ay_di_16, 16);
+roxl_16!(roxl_16_ix, ea_ay_ix_16, 18);
+roxl_16!(roxl_16_aw, ea_aw_16,    16);
+roxl_16!(roxl_16_al, ea_al_16,    20);
+
+roxr_16!(roxr_16_ai, ea_ay_ai_16, 12);
+roxr_16!(roxr_16_pi, ea_ay_pi_16, 12);
+roxr_16!(roxr_16_pd, ea_ay_pd_16, 14);
+roxr_16!(roxr_16_di, ea_ay_di_16, 16);
+roxr_16!(roxr_16_ix, ea_ay_ix_16, 18);
+roxr_16!(roxr_16_aw, ea_aw_16,    16);
+roxr_16!(roxr_16_al, ea_al_16,    20);
+
 // Put implementation of RTE ops here
 // Put implementation of RTR ops here
 // Put implementation of RTS ops here

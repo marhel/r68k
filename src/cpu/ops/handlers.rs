@@ -27,7 +27,7 @@ const OP_ADDI  : u32 = 0b0000_0110_0000_0000;
 const OP_ADDQ  : u32 = 0b0101_0000_0000_0000;
 const OP_AND   : u32 = 0b1100_0000_0000_0000;
 const OP_ANDI  : u32 = 0b0000_0010_0000_0000;
-const OP_ASHIFT: u32 = 0b1110_0000_0000_0000;
+const OP_SHIFT : u32 = 0b1110_0000_0000_0000;
 const OP_BRANCH: u32 = 0b0110_0000_0000_0000;
 const OP_BITOPS: u32 = 0b0000_0000_0000_0000;
 const OP_CHK   : u32 = 0b0100_0000_0000_0000;
@@ -99,8 +99,17 @@ const SHIFT_RIGHT: u32 = 0x000;
 const SHIFT_LEFT : u32 = 0x100;
 const IMM_COUNT  : u32 = 0x00;
 const REG_COUNT  : u32 = 0x20;
-const MEM_SHIFT  : u32 = 0xC0;
-const REG_SHIFT  : u32 = 0x00;
+// Seems that ASL, LSL, ROXL and ROL differs in just two bits;
+// However, these bits are placed differently in MEM_SHIFTs and REG_SHIFTs
+// so we need 2*4 constants, not 2+4
+const ARIT_REG_SHIFT  : u32 = 0b00000;
+const LOGI_REG_SHIFT  : u32 = 0b01000;
+const ROTX_REG_SHIFT  : u32 = 0b10000;
+const ROTA_REG_SHIFT  : u32 = 0b11000;
+const ARIT_MEM_SHIFT  : u32 = 0xC0 | (ARIT_REG_SHIFT << 6);
+const LOGI_MEM_SHIFT  : u32 = 0xC0 | (LOGI_REG_SHIFT << 6);
+const ROTX_MEM_SHIFT  : u32 = 0xC0 | (ROTX_REG_SHIFT << 6);
+const ROTA_MEM_SHIFT  : u32 = 0xC0 | (ROTA_REG_SHIFT << 6);
 
 // ADDA does not follow the ADD pattern for 'oper' so we cannot use the
 // above constants
@@ -352,35 +361,35 @@ pub const OP_ANDI_32_AL    : u32 = OP_ANDI | LONG_SIZED | OPER_AL;
 pub const OP_ANDI_16_TOC   : u32 = OP_ANDI | DEST_CCR;
 pub const OP_ANDI_16_TOS   : u32 = OP_ANDI | DEST_SR;
 
-pub const OP_ASL_8_R        : u32 = OP_ASHIFT | SHIFT_LEFT  | BYTE_SIZED | REG_SHIFT | REG_COUNT;
-pub const OP_ASL_8_S        : u32 = OP_ASHIFT | SHIFT_LEFT  | BYTE_SIZED | REG_SHIFT | IMM_COUNT;
-pub const OP_ASL_16_R       : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | REG_SHIFT | REG_COUNT;
-pub const OP_ASL_16_S       : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | REG_SHIFT | IMM_COUNT;
-pub const OP_ASL_32_R       : u32 = OP_ASHIFT | SHIFT_LEFT  | LONG_SIZED | REG_SHIFT | REG_COUNT;
-pub const OP_ASL_32_S       : u32 = OP_ASHIFT | SHIFT_LEFT  | LONG_SIZED | REG_SHIFT | IMM_COUNT;
+pub const OP_ASL_8_R        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | ARIT_REG_SHIFT | REG_COUNT;
+pub const OP_ASL_8_S        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | ARIT_REG_SHIFT | IMM_COUNT;
+pub const OP_ASL_16_R       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_REG_SHIFT | REG_COUNT;
+pub const OP_ASL_16_S       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_REG_SHIFT | IMM_COUNT;
+pub const OP_ASL_32_R       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | ARIT_REG_SHIFT | REG_COUNT;
+pub const OP_ASL_32_S       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | ARIT_REG_SHIFT | IMM_COUNT;
 
-pub const OP_ASL_16_AI      : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | MEM_SHIFT | OPER_AI;
-pub const OP_ASL_16_PI      : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | MEM_SHIFT | OPER_PI;
-pub const OP_ASL_16_PD      : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | MEM_SHIFT | OPER_PD;
-pub const OP_ASL_16_DI      : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | MEM_SHIFT | OPER_DI;
-pub const OP_ASL_16_IX      : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | MEM_SHIFT | OPER_IX;
-pub const OP_ASL_16_AW      : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | MEM_SHIFT | OPER_AW;
-pub const OP_ASL_16_AL      : u32 = OP_ASHIFT | SHIFT_LEFT  | WORD_SIZED | MEM_SHIFT | OPER_AL;
+pub const OP_ASL_16_AI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_MEM_SHIFT | OPER_AI;
+pub const OP_ASL_16_PI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_MEM_SHIFT | OPER_PI;
+pub const OP_ASL_16_PD      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_MEM_SHIFT | OPER_PD;
+pub const OP_ASL_16_DI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_MEM_SHIFT | OPER_DI;
+pub const OP_ASL_16_IX      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_MEM_SHIFT | OPER_IX;
+pub const OP_ASL_16_AW      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_MEM_SHIFT | OPER_AW;
+pub const OP_ASL_16_AL      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ARIT_MEM_SHIFT | OPER_AL;
 
-pub const OP_ASR_8_R        : u32 = OP_ASHIFT | SHIFT_RIGHT | BYTE_SIZED | REG_SHIFT | REG_COUNT;
-pub const OP_ASR_8_S        : u32 = OP_ASHIFT | SHIFT_RIGHT | BYTE_SIZED | REG_SHIFT | IMM_COUNT;
-pub const OP_ASR_16_R       : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | REG_SHIFT | REG_COUNT;
-pub const OP_ASR_16_S       : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | REG_SHIFT | IMM_COUNT;
-pub const OP_ASR_32_R       : u32 = OP_ASHIFT | SHIFT_RIGHT | LONG_SIZED | REG_SHIFT | REG_COUNT;
-pub const OP_ASR_32_S       : u32 = OP_ASHIFT | SHIFT_RIGHT | LONG_SIZED | REG_SHIFT | IMM_COUNT;
+pub const OP_ASR_8_R        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | ARIT_REG_SHIFT | REG_COUNT;
+pub const OP_ASR_8_S        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | ARIT_REG_SHIFT | IMM_COUNT;
+pub const OP_ASR_16_R       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_REG_SHIFT | REG_COUNT;
+pub const OP_ASR_16_S       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_REG_SHIFT | IMM_COUNT;
+pub const OP_ASR_32_R       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | ARIT_REG_SHIFT | REG_COUNT;
+pub const OP_ASR_32_S       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | ARIT_REG_SHIFT | IMM_COUNT;
 
-pub const OP_ASR_16_AI      : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | MEM_SHIFT | OPER_AI;
-pub const OP_ASR_16_PI      : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | MEM_SHIFT | OPER_PI;
-pub const OP_ASR_16_PD      : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | MEM_SHIFT | OPER_PD;
-pub const OP_ASR_16_DI      : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | MEM_SHIFT | OPER_DI;
-pub const OP_ASR_16_IX      : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | MEM_SHIFT | OPER_IX;
-pub const OP_ASR_16_AW      : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | MEM_SHIFT | OPER_AW;
-pub const OP_ASR_16_AL      : u32 = OP_ASHIFT | SHIFT_RIGHT | WORD_SIZED | MEM_SHIFT | OPER_AL;
+pub const OP_ASR_16_AI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_MEM_SHIFT | OPER_AI;
+pub const OP_ASR_16_PI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_MEM_SHIFT | OPER_PI;
+pub const OP_ASR_16_PD      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_MEM_SHIFT | OPER_PD;
+pub const OP_ASR_16_DI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_MEM_SHIFT | OPER_DI;
+pub const OP_ASR_16_IX      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_MEM_SHIFT | OPER_IX;
+pub const OP_ASR_16_AW      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_MEM_SHIFT | OPER_AW;
+pub const OP_ASR_16_AL      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ARIT_MEM_SHIFT | OPER_AL;
 
 pub const OP_BHI_8            : u32 = OP_BRANCH | IF_HI;
 pub const OP_BLS_8            : u32 = OP_BRANCH | IF_LS;
@@ -779,7 +788,39 @@ pub const OP_LEA_32_PCDI : u32 = OP_LEA | OPER_PCDI;
 pub const OP_LEA_32_PCIX : u32 = OP_LEA | OPER_PCIX;
 
 // Put constants for LINK here
+pub const OP_LINK_16     : u32 = 0b0100_1110_0101_0000;
+
 // Put constants for LSL, LSR here
+pub const OP_LSL_8_R        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | LOGI_REG_SHIFT | REG_COUNT;
+pub const OP_LSL_8_S        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | LOGI_REG_SHIFT | IMM_COUNT;
+pub const OP_LSL_16_R       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_REG_SHIFT | REG_COUNT;
+pub const OP_LSL_16_S       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_REG_SHIFT | IMM_COUNT;
+pub const OP_LSL_32_R       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | LOGI_REG_SHIFT | REG_COUNT;
+pub const OP_LSL_32_S       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | LOGI_REG_SHIFT | IMM_COUNT;
+
+pub const OP_LSL_16_AI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_MEM_SHIFT | OPER_AI;
+pub const OP_LSL_16_PI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_MEM_SHIFT | OPER_PI;
+pub const OP_LSL_16_PD      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_MEM_SHIFT | OPER_PD;
+pub const OP_LSL_16_DI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_MEM_SHIFT | OPER_DI;
+pub const OP_LSL_16_IX      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_MEM_SHIFT | OPER_IX;
+pub const OP_LSL_16_AW      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_MEM_SHIFT | OPER_AW;
+pub const OP_LSL_16_AL      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | LOGI_MEM_SHIFT | OPER_AL;
+
+pub const OP_LSR_8_R        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | LOGI_REG_SHIFT | REG_COUNT;
+pub const OP_LSR_8_S        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | LOGI_REG_SHIFT | IMM_COUNT;
+pub const OP_LSR_16_R       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_REG_SHIFT | REG_COUNT;
+pub const OP_LSR_16_S       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_REG_SHIFT | IMM_COUNT;
+pub const OP_LSR_32_R       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | LOGI_REG_SHIFT | REG_COUNT;
+pub const OP_LSR_32_S       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | LOGI_REG_SHIFT | IMM_COUNT;
+
+pub const OP_LSR_16_AI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_MEM_SHIFT | OPER_AI;
+pub const OP_LSR_16_PI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_MEM_SHIFT | OPER_PI;
+pub const OP_LSR_16_PD      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_MEM_SHIFT | OPER_PD;
+pub const OP_LSR_16_DI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_MEM_SHIFT | OPER_DI;
+pub const OP_LSR_16_IX      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_MEM_SHIFT | OPER_IX;
+pub const OP_LSR_16_AW      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_MEM_SHIFT | OPER_AW;
+pub const OP_LSR_16_AL      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | LOGI_MEM_SHIFT | OPER_AL;
+
 // Put constants for MOVE here
 // Put constants for MOVEA here
 // Put constants for MOVE to CCR here
@@ -803,7 +844,67 @@ pub const OP_LEA_32_PCIX : u32 = OP_LEA | OPER_PCIX;
 // Put constants for PEA here
 // Put constants for RESET here
 // Put constants for ROL, ROR here
+pub const OP_ROL_8_R        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | ROTA_REG_SHIFT | REG_COUNT;
+pub const OP_ROL_8_S        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | ROTA_REG_SHIFT | IMM_COUNT;
+pub const OP_ROL_16_R       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_REG_SHIFT | REG_COUNT;
+pub const OP_ROL_16_S       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_REG_SHIFT | IMM_COUNT;
+pub const OP_ROL_32_R       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | ROTA_REG_SHIFT | REG_COUNT;
+pub const OP_ROL_32_S       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | ROTA_REG_SHIFT | IMM_COUNT;
+
+pub const OP_ROL_16_AI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_MEM_SHIFT | OPER_AI;
+pub const OP_ROL_16_PI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_MEM_SHIFT | OPER_PI;
+pub const OP_ROL_16_PD      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_MEM_SHIFT | OPER_PD;
+pub const OP_ROL_16_DI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_MEM_SHIFT | OPER_DI;
+pub const OP_ROL_16_IX      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_MEM_SHIFT | OPER_IX;
+pub const OP_ROL_16_AW      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_MEM_SHIFT | OPER_AW;
+pub const OP_ROL_16_AL      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTA_MEM_SHIFT | OPER_AL;
+
+pub const OP_ROR_8_R        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | ROTA_REG_SHIFT | REG_COUNT;
+pub const OP_ROR_8_S        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | ROTA_REG_SHIFT | IMM_COUNT;
+pub const OP_ROR_16_R       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_REG_SHIFT | REG_COUNT;
+pub const OP_ROR_16_S       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_REG_SHIFT | IMM_COUNT;
+pub const OP_ROR_32_R       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | ROTA_REG_SHIFT | REG_COUNT;
+pub const OP_ROR_32_S       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | ROTA_REG_SHIFT | IMM_COUNT;
+
+pub const OP_ROR_16_AI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_MEM_SHIFT | OPER_AI;
+pub const OP_ROR_16_PI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_MEM_SHIFT | OPER_PI;
+pub const OP_ROR_16_PD      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_MEM_SHIFT | OPER_PD;
+pub const OP_ROR_16_DI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_MEM_SHIFT | OPER_DI;
+pub const OP_ROR_16_IX      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_MEM_SHIFT | OPER_IX;
+pub const OP_ROR_16_AW      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_MEM_SHIFT | OPER_AW;
+pub const OP_ROR_16_AL      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTA_MEM_SHIFT | OPER_AL;
+
 // Put constants for ROXL, ROXR here
+pub const OP_ROXL_8_R        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | ROTX_REG_SHIFT | REG_COUNT;
+pub const OP_ROXL_8_S        : u32 = OP_SHIFT | SHIFT_LEFT  | BYTE_SIZED | ROTX_REG_SHIFT | IMM_COUNT;
+pub const OP_ROXL_16_R       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_REG_SHIFT | REG_COUNT;
+pub const OP_ROXL_16_S       : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_REG_SHIFT | IMM_COUNT;
+pub const OP_ROXL_32_R       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | ROTX_REG_SHIFT | REG_COUNT;
+pub const OP_ROXL_32_S       : u32 = OP_SHIFT | SHIFT_LEFT  | LONG_SIZED | ROTX_REG_SHIFT | IMM_COUNT;
+
+pub const OP_ROXL_16_AI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_MEM_SHIFT | OPER_AI;
+pub const OP_ROXL_16_PI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_MEM_SHIFT | OPER_PI;
+pub const OP_ROXL_16_PD      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_MEM_SHIFT | OPER_PD;
+pub const OP_ROXL_16_DI      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_MEM_SHIFT | OPER_DI;
+pub const OP_ROXL_16_IX      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_MEM_SHIFT | OPER_IX;
+pub const OP_ROXL_16_AW      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_MEM_SHIFT | OPER_AW;
+pub const OP_ROXL_16_AL      : u32 = OP_SHIFT | SHIFT_LEFT  | WORD_SIZED | ROTX_MEM_SHIFT | OPER_AL;
+
+pub const OP_ROXR_8_R        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | ROTX_REG_SHIFT | REG_COUNT;
+pub const OP_ROXR_8_S        : u32 = OP_SHIFT | SHIFT_RIGHT | BYTE_SIZED | ROTX_REG_SHIFT | IMM_COUNT;
+pub const OP_ROXR_16_R       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_REG_SHIFT | REG_COUNT;
+pub const OP_ROXR_16_S       : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_REG_SHIFT | IMM_COUNT;
+pub const OP_ROXR_32_R       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | ROTX_REG_SHIFT | REG_COUNT;
+pub const OP_ROXR_32_S       : u32 = OP_SHIFT | SHIFT_RIGHT | LONG_SIZED | ROTX_REG_SHIFT | IMM_COUNT;
+
+pub const OP_ROXR_16_AI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_MEM_SHIFT | OPER_AI;
+pub const OP_ROXR_16_PI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_MEM_SHIFT | OPER_PI;
+pub const OP_ROXR_16_PD      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_MEM_SHIFT | OPER_PD;
+pub const OP_ROXR_16_DI      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_MEM_SHIFT | OPER_DI;
+pub const OP_ROXR_16_IX      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_MEM_SHIFT | OPER_IX;
+pub const OP_ROXR_16_AW      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_MEM_SHIFT | OPER_AW;
+pub const OP_ROXR_16_AL      : u32 = OP_SHIFT | SHIFT_RIGHT | WORD_SIZED | ROTX_MEM_SHIFT | OPER_AL;
+
 // Put constants for RTE here
 // Put constants for RTR here
 // Put constants for RTS here
@@ -1644,7 +1745,39 @@ pub fn generate() -> InstructionSet {
         op_entry!(MASK_EXACT, OP_LEA_32_PCIX, lea_32_pcix),
 
         // Put op-entries for LINK here
+        op_entry!(MASK_OUT_Y, OP_LINK_16, link_16),
+
         // Put op-entries for LSL, LSR here
+        op_entry!(MASK_OUT_X_Y, OP_LSR_8_S,  lsr_8_s),
+        op_entry!(MASK_OUT_X_Y, OP_LSR_16_S, lsr_16_s),
+        op_entry!(MASK_OUT_X_Y, OP_LSR_32_S, lsr_32_s),
+        op_entry!(MASK_OUT_X_Y, OP_LSR_8_R,  lsr_8_r),
+        op_entry!(MASK_OUT_X_Y, OP_LSR_16_R, lsr_16_r),
+        op_entry!(MASK_OUT_X_Y, OP_LSR_32_R, lsr_32_r),
+
+        op_entry!(MASK_OUT_X_Y, OP_LSL_8_S,  lsl_8_s),
+        op_entry!(MASK_OUT_X_Y, OP_LSL_16_S, lsl_16_s),
+        op_entry!(MASK_OUT_X_Y, OP_LSL_32_S, lsl_32_s),
+        op_entry!(MASK_OUT_X_Y, OP_LSL_8_R,  lsl_8_r),
+        op_entry!(MASK_OUT_X_Y, OP_LSL_16_R, lsl_16_r),
+        op_entry!(MASK_OUT_X_Y, OP_LSL_32_R, lsl_32_r),
+
+        op_entry!(MASK_OUT_Y, OP_LSL_16_AI, lsl_16_ai),
+        op_entry!(MASK_OUT_Y, OP_LSL_16_PI, lsl_16_pi),
+        op_entry!(MASK_OUT_Y, OP_LSL_16_PD, lsl_16_pd),
+        op_entry!(MASK_OUT_Y, OP_LSL_16_DI, lsl_16_di),
+        op_entry!(MASK_OUT_Y, OP_LSL_16_IX, lsl_16_ix),
+        op_entry!(MASK_EXACT, OP_LSL_16_AW, lsl_16_aw),
+        op_entry!(MASK_EXACT, OP_LSL_16_AL, lsl_16_al),
+
+        op_entry!(MASK_OUT_Y, OP_LSR_16_AI, lsr_16_ai),
+        op_entry!(MASK_OUT_Y, OP_LSR_16_PI, lsr_16_pi),
+        op_entry!(MASK_OUT_Y, OP_LSR_16_PD, lsr_16_pd),
+        op_entry!(MASK_OUT_Y, OP_LSR_16_DI, lsr_16_di),
+        op_entry!(MASK_OUT_Y, OP_LSR_16_IX, lsr_16_ix),
+        op_entry!(MASK_EXACT, OP_LSR_16_AW, lsr_16_aw),
+        op_entry!(MASK_EXACT, OP_LSR_16_AL, lsr_16_al),
+
         // Put op-entries for MOVE here
         // Put op-entries for MOVEA here
         // Put op-entries for MOVE to CCR here
@@ -1668,7 +1801,67 @@ pub fn generate() -> InstructionSet {
         // Put op-entries for PEA here
         // Put op-entries for RESET here
         // Put op-entries for ROL, ROR here
+        op_entry!(MASK_OUT_X_Y, OP_ROR_8_S,  ror_8_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROR_16_S, ror_16_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROR_32_S, ror_32_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROR_8_R,  ror_8_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROR_16_R, ror_16_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROR_32_R, ror_32_r),
+
+        op_entry!(MASK_OUT_X_Y, OP_ROL_8_S,  rol_8_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROL_16_S, rol_16_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROL_32_S, rol_32_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROL_8_R,  rol_8_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROL_16_R, rol_16_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROL_32_R, rol_32_r),
+
+        op_entry!(MASK_OUT_Y, OP_ROL_16_AI, rol_16_ai),
+        op_entry!(MASK_OUT_Y, OP_ROL_16_PI, rol_16_pi),
+        op_entry!(MASK_OUT_Y, OP_ROL_16_PD, rol_16_pd),
+        op_entry!(MASK_OUT_Y, OP_ROL_16_DI, rol_16_di),
+        op_entry!(MASK_OUT_Y, OP_ROL_16_IX, rol_16_ix),
+        op_entry!(MASK_EXACT, OP_ROL_16_AW, rol_16_aw),
+        op_entry!(MASK_EXACT, OP_ROL_16_AL, rol_16_al),
+
+        op_entry!(MASK_OUT_Y, OP_ROR_16_AI, ror_16_ai),
+        op_entry!(MASK_OUT_Y, OP_ROR_16_PI, ror_16_pi),
+        op_entry!(MASK_OUT_Y, OP_ROR_16_PD, ror_16_pd),
+        op_entry!(MASK_OUT_Y, OP_ROR_16_DI, ror_16_di),
+        op_entry!(MASK_OUT_Y, OP_ROR_16_IX, ror_16_ix),
+        op_entry!(MASK_EXACT, OP_ROR_16_AW, ror_16_aw),
+        op_entry!(MASK_EXACT, OP_ROR_16_AL, ror_16_al),
+
         // Put op-entries for ROXL, ROXR here
+        op_entry!(MASK_OUT_X_Y, OP_ROXR_8_S,  roxr_8_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROXR_16_S, roxr_16_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROXR_32_S, roxr_32_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROXR_8_R,  roxr_8_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROXR_16_R, roxr_16_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROXR_32_R, roxr_32_r),
+
+        op_entry!(MASK_OUT_X_Y, OP_ROXL_8_S,  roxl_8_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROXL_16_S, roxl_16_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROXL_32_S, roxl_32_s),
+        op_entry!(MASK_OUT_X_Y, OP_ROXL_8_R,  roxl_8_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROXL_16_R, roxl_16_r),
+        op_entry!(MASK_OUT_X_Y, OP_ROXL_32_R, roxl_32_r),
+
+        op_entry!(MASK_OUT_Y, OP_ROXL_16_AI, roxl_16_ai),
+        op_entry!(MASK_OUT_Y, OP_ROXL_16_PI, roxl_16_pi),
+        op_entry!(MASK_OUT_Y, OP_ROXL_16_PD, roxl_16_pd),
+        op_entry!(MASK_OUT_Y, OP_ROXL_16_DI, roxl_16_di),
+        op_entry!(MASK_OUT_Y, OP_ROXL_16_IX, roxl_16_ix),
+        op_entry!(MASK_EXACT, OP_ROXL_16_AW, roxl_16_aw),
+        op_entry!(MASK_EXACT, OP_ROXL_16_AL, roxl_16_al),
+
+        op_entry!(MASK_OUT_Y, OP_ROXR_16_AI, roxr_16_ai),
+        op_entry!(MASK_OUT_Y, OP_ROXR_16_PI, roxr_16_pi),
+        op_entry!(MASK_OUT_Y, OP_ROXR_16_PD, roxr_16_pd),
+        op_entry!(MASK_OUT_Y, OP_ROXR_16_DI, roxr_16_di),
+        op_entry!(MASK_OUT_Y, OP_ROXR_16_IX, roxr_16_ix),
+        op_entry!(MASK_EXACT, OP_ROXR_16_AW, roxr_16_aw),
+        op_entry!(MASK_EXACT, OP_ROXR_16_AL, roxr_16_al),
+
         // Put op-entries for RTE here
         // Put op-entries for RTR here
         // Put op-entries for RTS here
@@ -1896,7 +2089,7 @@ mod tests {
         assert_eq!(0xe160, OP_ASL_16_R);
     }
     #[test]
-    fn correctly_defined_asl_8_r() {
+    fn correctly_defined_asr_8_r() {
         assert_eq!(0xe020, OP_ASR_8_R);
     }
     #[test]
@@ -1984,6 +2177,70 @@ mod tests {
         assert_eq!(0x41d0, OP_LEA_32_AI);
     }
     #[test]
+    fn correctly_defined_op_link_16() {
+        assert_eq!(0x4e50, OP_LINK_16);
+    }
+    #[test]
+    fn correctly_defined_op_lsl_8_s() {
+        assert_eq!(0xe108, OP_LSL_8_S);
+    }
+    #[test]
+    fn correctly_defined_op_lsr_16_r() {
+        assert_eq!(0xe068, OP_LSR_16_R);
+    }
+    #[test]
+    fn correctly_defined_op_lsr_32_r() {
+        assert_eq!(0xe0a8, OP_LSR_32_R);
+    }
+    #[test]
+    fn correctly_defined_op_lsl_16_aw() {
+        assert_eq!(0xe3f8, OP_LSL_16_AW);
+    }
+    #[test]
+    fn correctly_defined_op_lsr_16_ix() {
+        assert_eq!(0xe2f0, OP_LSR_16_IX);
+    }
+    #[test]
+    fn correctly_defined_rol_32_s() {
+        assert_eq!(0xe198, OP_ROL_32_S);
+    }
+    #[test]
+    fn correctly_defined_ror_16_al() {
+        assert_eq!(0xe6f9, OP_ROR_16_AL);
+    }
+    #[test]
+    fn correctly_defined_rol_16_pd() {
+        assert_eq!(0xe7e0, OP_ROL_16_PD);
+    }
+    #[test]
+    fn correctly_defined_rol_16_r() {
+        assert_eq!(0xe178, OP_ROL_16_R);
+    }
+    #[test]
+    fn correctly_defined_ror_8_r() {
+        assert_eq!(0xe038, OP_ROR_8_R);
+    }
+    #[test]
+    fn correctly_defined_roxl_32_r() {
+        assert_eq!(0xe1b0, OP_ROXL_32_R);
+    }
+    #[test]
+    fn correctly_defined_roxr_16_ai() {
+        assert_eq!(0xe4d0, OP_ROXR_16_AI);
+    }
+    #[test]
+    fn correctly_defined_roxl_16_pi() {
+        assert_eq!(0xe5d8, OP_ROXL_16_PI);
+    }
+    #[test]
+    fn correctly_defined_roxl_16_s() {
+        assert_eq!(0xe150, OP_ROXL_16_S);
+    }
+    #[test]
+    fn correctly_defined_roxr_8_r() {
+        assert_eq!(0xe030, OP_ROXR_8_R);
+    }
+	#[test]
     fn correctly_defined_op_shi_8_dn() {
         assert_eq!(0x52c0, OP_SHI_8_DN);
     }

@@ -27,6 +27,9 @@ macro_rules! ax {
 macro_rules! ay {
     ($e:ident) => ($e.dar[ir_ay!($e)]);
 }
+macro_rules! sp {
+    ($e:ident) => ($e.dar[15]);
+}
 macro_rules! mask_out_above_8 {
     ($e:expr) => ($e & 0xff)
 }
@@ -603,14 +606,186 @@ pub fn eor_32(core: &mut Core, dst: u32, src: u32) -> u32 {
     res
 }
 
-// Put common implementation of EXG here
-// Put common implementation of EXT here
-// Put common implementation of ILLEGAL here
-// Put common implementation of JMP here
-// Put common implementation of JSR here
-// Put common implementation of LEA here
-// Put common implementation of LINK here
+// No common implementation of EXG needed
+// No common implementation of EXT needed
+// No common implementation of ILLEGAL needed
+// No common implementation of JMP needed
+// No common implementation of JSR needed
+// No common implementation of LEA needed
+// No common implementation of LINK needed
+
 // Put common implementation of LSL, LSR here
+pub fn lsr_8(core: &mut Core, dst: u32, shift: u32) -> u32 {
+    let src = mask_out_above_8!(dst);
+    let res = src.wrapping_shr(shift);
+
+    if shift != 0 {
+        if shift <= 8 {
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = res;
+            core.v_flag = VFLAG_CLEAR;
+            core.c_flag = src.wrapping_shl(9-shift);
+            core.x_flag = core.c_flag;
+            res
+        } else {
+            core.c_flag = CFLAG_CLEAR;
+            core.x_flag = XFLAG_CLEAR;
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = ZFLAG_SET;
+            core.v_flag = VFLAG_CLEAR;
+            0x00
+        }
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    }
+}
+
+pub fn lsr_16(core: &mut Core, dst: u32, shift: u32) -> u32 {
+    let src = mask_out_above_16!(dst);
+    let res = src.wrapping_shr(shift);
+    if shift != 0 {
+        if shift <= 16 {
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = res;
+            core.v_flag = VFLAG_CLEAR;
+            core.c_flag = src.wrapping_shr(shift - 1) << 8;
+            core.x_flag = core.c_flag;
+            res
+        } else {
+            core.c_flag = CFLAG_CLEAR;
+            core.x_flag = XFLAG_CLEAR;
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = ZFLAG_SET;
+            core.v_flag = VFLAG_CLEAR;
+            0x0000
+        }
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src >> 8;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    }
+}
+
+pub fn lsr_32(core: &mut Core, dst: u32, shift: u32) -> u32 {
+    let src = dst;
+    let res = src.wrapping_shr(shift);
+    if shift != 0 {
+        if shift < 32 {
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = res;
+            core.v_flag = VFLAG_CLEAR;
+            core.c_flag = src.wrapping_shr(shift - 1) << 8;
+            core.x_flag = core.c_flag;
+            res
+        } else {
+            core.c_flag = if shift == 32 {((src) & 0x80000000)>>23} else {0};
+            core.x_flag = core.c_flag;
+            core.x_flag = XFLAG_CLEAR;
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = ZFLAG_SET;
+            core.v_flag = VFLAG_CLEAR;
+            0x00000000
+        }
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src >> 24;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    }
+}
+
+pub fn lsl_8(core: &mut Core, dst: u32, shift: u32) -> u32 {
+    let src = mask_out_above_8!(dst);
+    let res = mask_out_above_8!(src.wrapping_shl(shift));
+
+    if shift != 0 {
+        if shift <= 8 {
+            core.n_flag = res;
+            core.not_z_flag = res;
+            core.c_flag = src.wrapping_shl(shift);
+            core.x_flag = core.c_flag;
+            core.v_flag = VFLAG_CLEAR;
+            res
+        } else {
+            core.c_flag = CFLAG_CLEAR;
+            core.x_flag = XFLAG_CLEAR;
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = ZFLAG_SET;
+            core.v_flag = VFLAG_CLEAR;
+            0x00
+        }
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    }
+}
+
+pub fn lsl_16(core: &mut Core, dst: u32, shift: u32) -> u32 {
+    let src = mask_out_above_16!(dst);
+    let res = mask_out_above_16!(src.wrapping_shl(shift));
+    if shift != 0 {
+        if shift <= 16 {
+            core.n_flag = res >> 8;
+            core.not_z_flag = res;
+            core.c_flag = src.wrapping_shl(shift) >> 8;
+            core.x_flag = core.c_flag;
+            core.v_flag = VFLAG_CLEAR;
+            res
+        } else {
+            core.c_flag = CFLAG_CLEAR;
+            core.x_flag = XFLAG_CLEAR;
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = ZFLAG_SET;
+            core.v_flag = VFLAG_CLEAR;
+            0x0000
+        }
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src >> 8;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    }
+}
+
+pub fn lsl_32(core: &mut Core, dst: u32, shift: u32) -> u32 {
+    let src = dst;
+    let res = src.wrapping_shl(shift);
+    if shift != 0 {
+        if shift < 32 {
+            core.n_flag = res >> 24;
+            core.not_z_flag = res;
+            core.c_flag = src.wrapping_shr(32 - shift) << 8;
+            core.x_flag = core.c_flag;
+            core.v_flag = VFLAG_CLEAR;
+            res
+        } else {
+            core.c_flag = (if shift == 32 {src & 1} else {0}) << 8;
+            core.x_flag = core.c_flag;
+            core.n_flag = NFLAG_CLEAR;
+            core.not_z_flag = ZFLAG_SET;
+            core.v_flag = VFLAG_CLEAR;
+            0x00000000
+        }
+    } else {
+        core.n_flag = src >> 24;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        core.c_flag = CFLAG_CLEAR;
+        res
+    }
+}
+
 // Put common implementation of MOVE here
 // Put common implementation of MOVEA here
 // Put common implementation of MOVE to CCR here
@@ -634,7 +809,272 @@ pub fn eor_32(core: &mut Core, dst: u32, src: u32) -> u32 {
 // Put common implementation of PEA here
 // Put common implementation of RESET here
 // Put common implementation of ROL, ROR here
+pub fn ror_8(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = mask_out_above_8!(dst);
+
+    if orig_shift != 0 {
+        let shift = orig_shift & 7;
+        let res = (src as u8).rotate_right(shift) as u32;
+        core.n_flag = res;
+        core.not_z_flag = res;
+        core.v_flag = VFLAG_CLEAR;
+        core.c_flag = src.wrapping_shl(8-(shift.wrapping_sub(1) & 7));
+        res
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        src
+    }
+}
+
+pub fn ror_16(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = mask_out_above_16!(dst);
+
+    if orig_shift != 0 {
+        let shift = orig_shift & 15;
+        let res = (src as u16).rotate_right(shift) as u32;
+        core.n_flag = res >> 8;
+        core.not_z_flag = res;
+        core.v_flag = VFLAG_CLEAR;
+        core.c_flag = src.wrapping_shr(shift.wrapping_sub(1) & 15) << 8;
+        res
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src >> 8;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        src
+    }
+}
+
+pub fn ror_32(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = dst;
+    if orig_shift != 0 {
+        let shift = orig_shift & 31;
+        let res = src.rotate_right(shift);
+        core.n_flag = res >> 24;
+        core.not_z_flag = res;
+        core.v_flag = VFLAG_CLEAR;
+        core.c_flag = src.wrapping_shr(shift.wrapping_sub(1) & 31) << 8;
+        res
+    } else {
+        core.n_flag = src >> 24;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        core.c_flag = CFLAG_CLEAR;
+        src
+    }
+}
+
+pub fn rol_8(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = mask_out_above_8!(dst);
+
+    if orig_shift != 0 {
+        let shift = orig_shift & 7;
+        if shift != 0 {
+            let res = (src as u8).rotate_left(shift) as u32;
+            core.n_flag = res;
+            core.not_z_flag = res;
+            core.c_flag = src.wrapping_shl(shift);
+            core.v_flag = VFLAG_CLEAR;
+            res
+        } else {
+            core.c_flag = (src & 1) << 8;
+            core.n_flag = src;
+            core.not_z_flag = src;
+            core.v_flag = VFLAG_CLEAR;
+            src
+        }
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        src
+    }
+}
+
+pub fn rol_16(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = mask_out_above_16!(dst);
+    if orig_shift != 0 {
+        let shift = orig_shift & 15;
+        if shift != 0 {
+            let res = (src as u16).rotate_left(shift) as u32;
+            core.n_flag = res >> 8;
+            core.not_z_flag = res;
+            core.c_flag = src.wrapping_shl(shift) >> 8;
+            core.v_flag = VFLAG_CLEAR;
+            res
+        } else {
+            core.c_flag = (src & 1) << 8;
+            core.n_flag = src >> 8;
+            core.not_z_flag = src;
+            core.v_flag = VFLAG_CLEAR;
+            src
+        }
+    } else {
+        core.c_flag = CFLAG_CLEAR;
+        core.n_flag = src >> 8;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        src
+    }
+}
+
+pub fn rol_32(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = dst;
+    if orig_shift != 0 {
+        let shift = orig_shift & 31;
+        let res = src.rotate_left(shift);
+        core.n_flag = res >> 24;
+        core.not_z_flag = res;
+        core.c_flag = src.wrapping_shr(32 - shift) << 8;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    } else {
+        core.n_flag = src >> 24;
+        core.not_z_flag = src;
+        core.v_flag = VFLAG_CLEAR;
+        core.c_flag = CFLAG_CLEAR;
+        src
+    }
+}
+
 // Put common implementation of ROXL, ROXR here
+pub fn roxr_8(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    if orig_shift != 0 {
+        let shift = orig_shift % 9;
+        let src = mask_out_above_8!(dst);
+        let x8 = core.x_flag_as_1() << 8;
+        let srcx8 = src | x8;
+        let res = (srcx8 >> shift) | (srcx8 << (9-shift));
+        core.x_flag = res;
+        core.c_flag = core.x_flag;
+        let res = mask_out_above_8!(res);
+        core.n_flag = res;
+        core.not_z_flag = res;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    } else {
+        core.c_flag = core.x_flag;
+        core.n_flag = dst;
+        core.not_z_flag = mask_out_above_8!(dst);
+        core.v_flag = VFLAG_CLEAR;
+        dst
+    }
+}
+
+pub fn roxr_16(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    if orig_shift != 0 {
+        let shift = orig_shift % 17;
+        let src = mask_out_above_16!(dst);
+        let x16 = core.x_flag_as_1() << 16;
+        let srcx16 = src | x16;
+        let res = (srcx16 >> shift) | (srcx16 << (17-shift));
+
+        core.x_flag = res >> 8;
+        core.c_flag = core.x_flag;
+        let res = mask_out_above_16!(res);
+        core.n_flag = res >> 8;
+        core.not_z_flag = res;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    } else {
+        core.c_flag = core.x_flag;
+        core.n_flag = dst >> 8;
+        core.not_z_flag = mask_out_above_16!(dst);
+        core.v_flag = VFLAG_CLEAR;
+        dst
+    }
+}
+
+pub fn roxr_32(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = dst;
+    let shift = orig_shift % 33;
+    let res = if shift != 0 {
+        let x32: u64 = (core.x_flag_as_1() as u64) << 32;
+        let srcx32 = (src as u64) | x32;
+        let res = (srcx32 >> shift) | (srcx32 << (33-shift));
+        core.x_flag = (res >> 24) as u32;
+        res as u32
+    } else {
+        src
+    };
+    core.c_flag = core.x_flag;
+    core.n_flag = res >> 24;
+    core.not_z_flag = res;
+    core.v_flag = VFLAG_CLEAR;
+    res
+}
+
+pub fn roxl_8(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    if orig_shift != 0 {
+        let shift = orig_shift % 9;
+        let src = mask_out_above_8!(dst);
+        let x8 = core.x_flag_as_1() << 8;
+        let srcx8 = src | x8;
+        let res = (srcx8 << shift) | (srcx8 >> (9-shift));
+        core.x_flag = res;
+        core.c_flag = core.x_flag;
+        let res = mask_out_above_8!(res);
+        core.n_flag = res;
+        core.not_z_flag = res;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    } else {
+        core.c_flag = core.x_flag;
+        core.n_flag = dst;
+        core.not_z_flag = mask_out_above_8!(dst);
+        core.v_flag = VFLAG_CLEAR;
+        dst
+    }
+}
+
+pub fn roxl_16(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    if orig_shift != 0 {
+        let shift = orig_shift % 17;
+        let src = mask_out_above_16!(dst);
+        let x16 = core.x_flag_as_1() << 16;
+        let srcx16 = src | x16;
+        let res = (srcx16 << shift) | (srcx16 >> (17-shift));
+
+        core.x_flag = res >> 8;
+        core.c_flag = core.x_flag;
+        let res = mask_out_above_16!(res);
+        core.n_flag = res >> 8;
+        core.not_z_flag = res;
+        core.v_flag = VFLAG_CLEAR;
+        res
+    } else {
+        core.c_flag = core.x_flag;
+        core.n_flag = dst >> 8;
+        core.not_z_flag = mask_out_above_16!(dst);
+        core.v_flag = VFLAG_CLEAR;
+        dst
+    }
+}
+
+pub fn roxl_32(core: &mut Core, dst: u32, orig_shift: u32) -> u32 {
+    let src = dst;
+    let shift = orig_shift % 33;
+    let res = if shift != 0 {
+        let x32: u64 = (core.x_flag_as_1() as u64) << 32;
+        let srcx32 = (src as u64) | x32;
+        let res = (srcx32 << shift) | (srcx32 >> (33-shift));
+        core.x_flag = (res >> 24) as u32;
+        res as u32
+    } else {
+        src
+    };
+    core.c_flag = core.x_flag;
+    core.n_flag = res >> 24;
+    core.not_z_flag = res;
+    core.v_flag = VFLAG_CLEAR;
+    res
+}
+
 // Put common implementation of RTE here
 // Put common implementation of RTR here
 // Put common implementation of RTS here

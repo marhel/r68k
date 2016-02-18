@@ -1165,15 +1165,48 @@ mod tests {
     qc!(OP_JSR_32_PCIX, MASK_EXACT, qc_jsr_32_pcix);
 
     // Put qc for LEA here
-    qc!(OP_LEA_32_AI,   MASK_OUT_Y, lea_32_ai);
-    qc!(OP_LEA_32_AL,   MASK_EXACT, lea_32_al);
-    qc!(OP_LEA_32_AW,   MASK_EXACT, lea_32_aw);
-    qc!(OP_LEA_32_DI,   MASK_OUT_Y, lea_32_di);
-    qc!(OP_LEA_32_IX,   MASK_OUT_Y, lea_32_ix);
-    qc!(OP_LEA_32_PCDI, MASK_EXACT, lea_32_pcdi);
-    qc!(OP_LEA_32_PCIX, MASK_EXACT, lea_32_pcix);
+    qc!(OP_LEA_32_AI,   MASK_OUT_Y, qc_lea_32_ai);
+    qc!(OP_LEA_32_AL,   MASK_EXACT, qc_lea_32_al);
+    qc!(OP_LEA_32_AW,   MASK_EXACT, qc_lea_32_aw);
+    qc!(OP_LEA_32_DI,   MASK_OUT_Y, qc_lea_32_di);
+    qc!(OP_LEA_32_IX,   MASK_OUT_Y, qc_lea_32_ix);
+    qc!(OP_LEA_32_PCDI, MASK_EXACT, qc_lea_32_pcdi);
+    qc!(OP_LEA_32_PCIX, MASK_EXACT, qc_lea_32_pcix);
+
     // Put qc for LINK here
+    qc!(OP_LINK_16, MASK_OUT_Y, qc_link_16);
+
     // Put qc for LSL, LSR here
+    qc8!(OP_LSR_8_S,  MASK_OUT_X_Y, qc_lsr_8_s);
+    qc!(OP_LSR_16_S, MASK_OUT_X_Y, qc_lsr_16_s);
+    qc!(OP_LSR_32_S, MASK_OUT_X_Y, qc_lsr_32_s);
+    qc8!(OP_LSR_8_R,  MASK_OUT_X_Y, qc_lsr_8_r);
+    qc!(OP_LSR_16_R, MASK_OUT_X_Y, qc_lsr_16_r);
+    qc!(OP_LSR_32_R, MASK_OUT_X_Y, qc_lsr_32_r);
+
+    qc8!(OP_LSL_8_S,  MASK_OUT_X_Y, qc_lsl_8_s);
+    qc!(OP_LSL_16_S, MASK_OUT_X_Y, qc_lsl_16_s);
+    qc!(OP_LSL_32_S, MASK_OUT_X_Y, qc_lsl_32_s);
+    qc8!(OP_LSL_8_R,  MASK_OUT_X_Y, qc_lsl_8_r);
+    qc!(OP_LSL_16_R, MASK_OUT_X_Y, qc_lsl_16_r);
+    qc!(OP_LSL_32_R, MASK_OUT_X_Y, qc_lsl_32_r);
+
+    qc!(OP_LSL_16_AI, MASK_OUT_Y, qc_lsl_16_ai);
+    qc!(OP_LSL_16_PI, MASK_OUT_Y, qc_lsl_16_pi);
+    qc!(OP_LSL_16_PD, MASK_OUT_Y, qc_lsl_16_pd);
+    qc!(OP_LSL_16_DI, MASK_OUT_Y, qc_lsl_16_di);
+    qc!(OP_LSL_16_IX, MASK_OUT_Y, qc_lsl_16_ix);
+    qc!(OP_LSL_16_AW, MASK_EXACT, qc_lsl_16_aw);
+    qc!(OP_LSL_16_AL, MASK_EXACT, qc_lsl_16_al);
+
+    qc!(OP_LSR_16_AI, MASK_OUT_Y, qc_lsr_16_ai);
+    qc!(OP_LSR_16_PI, MASK_OUT_Y, qc_lsr_16_pi);
+    qc!(OP_LSR_16_PD, MASK_OUT_Y, qc_lsr_16_pd);
+    qc!(OP_LSR_16_DI, MASK_OUT_Y, qc_lsr_16_di);
+    qc!(OP_LSR_16_IX, MASK_OUT_Y, qc_lsr_16_ix);
+    qc!(OP_LSR_16_AW, MASK_EXACT, qc_lsr_16_aw);
+    qc!(OP_LSR_16_AL, MASK_EXACT, qc_lsr_16_al);
+
     // Put qc for MOVE here
     // Put qc for MOVEA here
     // Put qc for MOVE to CCR here
@@ -1197,7 +1230,67 @@ mod tests {
     // Put qc for PEA here
     // Put qc for RESET here
     // Put qc for ROL, ROR here
+    qc8!(OP_ROR_8_S,  MASK_OUT_X_Y, qc_ror_8_s);
+    qc!(OP_ROR_16_S, MASK_OUT_X_Y, qc_ror_16_s);
+    qc!(OP_ROR_32_S, MASK_OUT_X_Y, qc_ror_32_s);
+    qc8!(OP_ROR_8_R,  MASK_OUT_X_Y, qc_ror_8_r);
+    qc!(OP_ROR_16_R, MASK_OUT_X_Y, qc_ror_16_r);
+    qc!(OP_ROR_32_R, MASK_OUT_X_Y, qc_ror_32_r);
+
+    qc8!(OP_ROL_8_S,  MASK_OUT_X_Y, qc_rol_8_s);
+    qc!(OP_ROL_16_S, MASK_OUT_X_Y, qc_rol_16_s);
+    qc!(OP_ROL_32_S, MASK_OUT_X_Y, qc_rol_32_s);
+    qc8!(OP_ROL_8_R,  MASK_OUT_X_Y, qc_rol_8_r);
+    qc!(OP_ROL_16_R, MASK_OUT_X_Y, qc_rol_16_r);
+    qc!(OP_ROL_32_R, MASK_OUT_X_Y, qc_rol_32_r);
+
+    qc!(OP_ROL_16_AI, MASK_OUT_Y, qc_rol_16_ai);
+    qc!(OP_ROL_16_PI, MASK_OUT_Y, qc_rol_16_pi);
+    qc!(OP_ROL_16_PD, MASK_OUT_Y, qc_rol_16_pd);
+    qc!(OP_ROL_16_DI, MASK_OUT_Y, qc_rol_16_di);
+    qc!(OP_ROL_16_IX, MASK_OUT_Y, qc_rol_16_ix);
+    qc!(OP_ROL_16_AW, MASK_EXACT, qc_rol_16_aw);
+    qc!(OP_ROL_16_AL, MASK_EXACT, qc_rol_16_al);
+
+    qc!(OP_ROR_16_AI, MASK_OUT_Y, qc_ror_16_ai);
+    qc!(OP_ROR_16_PI, MASK_OUT_Y, qc_ror_16_pi);
+    qc!(OP_ROR_16_PD, MASK_OUT_Y, qc_ror_16_pd);
+    qc!(OP_ROR_16_DI, MASK_OUT_Y, qc_ror_16_di);
+    qc!(OP_ROR_16_IX, MASK_OUT_Y, qc_ror_16_ix);
+    qc!(OP_ROR_16_AW, MASK_EXACT, qc_ror_16_aw);
+    qc!(OP_ROR_16_AL, MASK_EXACT, qc_ror_16_al);
+
     // Put qc for ROXL, ROXR here
+    qc8!(OP_ROXR_8_S,  MASK_OUT_X_Y, qc_roxr_8_s);
+    qc!(OP_ROXR_16_S, MASK_OUT_X_Y, qc_roxr_16_s);
+    qc!(OP_ROXR_32_S, MASK_OUT_X_Y, qc_roxr_32_s);
+    qc8!(OP_ROXR_8_R,  MASK_OUT_X_Y, qc_roxr_8_r);
+    qc!(OP_ROXR_16_R, MASK_OUT_X_Y, qc_roxr_16_r);
+    qc!(OP_ROXR_32_R, MASK_OUT_X_Y, qc_roxr_32_r);
+
+    qc8!(OP_ROXL_8_S,  MASK_OUT_X_Y, qc_roxl_8_s);
+    qc!(OP_ROXL_16_S, MASK_OUT_X_Y, qc_roxl_16_s);
+    qc!(OP_ROXL_32_S, MASK_OUT_X_Y, qc_roxl_32_s);
+    qc8!(OP_ROXL_8_R,  MASK_OUT_X_Y, qc_roxl_8_r);
+    qc!(OP_ROXL_16_R, MASK_OUT_X_Y, qc_roxl_16_r);
+    qc!(OP_ROXL_32_R, MASK_OUT_X_Y, qc_roxl_32_r);
+
+    qc!(OP_ROXL_16_AI, MASK_OUT_Y, qc_roxl_16_ai);
+    qc!(OP_ROXL_16_PI, MASK_OUT_Y, qc_roxl_16_pi);
+    qc!(OP_ROXL_16_PD, MASK_OUT_Y, qc_roxl_16_pd);
+    qc!(OP_ROXL_16_DI, MASK_OUT_Y, qc_roxl_16_di);
+    qc!(OP_ROXL_16_IX, MASK_OUT_Y, qc_roxl_16_ix);
+    qc!(OP_ROXL_16_AW, MASK_EXACT, qc_roxl_16_aw);
+    qc!(OP_ROXL_16_AL, MASK_EXACT, qc_roxl_16_al);
+
+    qc!(OP_ROXR_16_AI, MASK_OUT_Y, qc_roxr_16_ai);
+    qc!(OP_ROXR_16_PI, MASK_OUT_Y, qc_roxr_16_pi);
+    qc!(OP_ROXR_16_PD, MASK_OUT_Y, qc_roxr_16_pd);
+    qc!(OP_ROXR_16_DI, MASK_OUT_Y, qc_roxr_16_di);
+    qc!(OP_ROXR_16_IX, MASK_OUT_Y, qc_roxr_16_ix);
+    qc!(OP_ROXR_16_AW, MASK_EXACT, qc_roxr_16_aw);
+    qc!(OP_ROXR_16_AL, MASK_EXACT, qc_roxr_16_al);
+
     // Put qc for RTE here
     // Put qc for RTR here
     // Put qc for RTS here
