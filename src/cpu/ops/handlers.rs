@@ -1983,4 +1983,8 @@ mod tests {
     fn correctly_defined_op_lea_32_ai() {
         assert_eq!(0x41d0, OP_LEA_32_AI);
     }
+    #[test]
+    fn correctly_defined_op_shi_8_dn() {
+        assert_eq!(0x52c0, OP_SHI_8_DN);
+    }
 }
