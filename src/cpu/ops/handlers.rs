@@ -1600,6 +1600,8 @@ pub const OP_SWAP_32_DN    : u32 = OP_SWAP | WORD_SIZED | OPER_DN;
 // Put constants for TRAPV here
 // Put constants for TST here
 // Put constants for UNLK here
+pub const OP_UNLK_32     : u32 = 0b1000_1110_0101_0000;
+
 fn generate_optable() -> Vec<OpcodeHandler> {
     // the optable contains opcode mask, matching mask and the corresponding handler + name
     let optable = vec![
@@ -3043,6 +3045,7 @@ fn generate_optable() -> Vec<OpcodeHandler> {
         // Put op-entries for TRAPV here
         // Put op-entries for TST here
         // Put op-entries for UNLK here
+        op_entry!(MASK_OUT_Y, OP_UNLK_32, unlk_32),
     ];
     optable
 }
@@ -3436,5 +3439,9 @@ mod tests {
     #[test]
     fn correctly_defined_op_move_16_tos_imm() {
         assert_eq!(0x46fc, OP_MOVE_16_TOS_IMM)
+    }
+    #[test]
+    fn correctly_defined_op_unlk_32() {
+        assert_eq!(0x4e58, OP_UNLK_32);
     }
 }

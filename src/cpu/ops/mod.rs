@@ -2600,3 +2600,15 @@ pub fn swap_32_dn(core: &mut Core) -> Result<Cycles> {
 // Put implementation of TRAPV ops here
 // Put implementation of TST ops here
 // Put implementation of UNLK ops here
+pub fn unlk_32(core: &mut Core) -> Result<Cycles> {
+    if ir_ay!(core) == super::STACK_POINTER_REG {
+        let sp = sp!(core);
+        sp!(core) = try!(effective_address::displacement(core, sp));
+    } else {
+        let ay = ay!(core);
+        sp!(core) = ay;
+        ay!(core) = core.pull_32();
+    };
+    Ok(Cycles(12))
+}
+

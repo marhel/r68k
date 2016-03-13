@@ -290,6 +290,11 @@ impl Core {
          self.write_data_word(new_sp, value as u32).unwrap();
          new_sp
     }
+    pub fn pull_32(&mut self) -> u32 {
+         let new_sp = sp!(self).wrapping_add(4);
+         sp!(self) = new_sp;
+         self.read_data_long(new_sp - 4).unwrap()
+    }
     pub fn read_data_byte(&mut self, address: u32) -> Result<u32> {
         let address_space = if self.s_flag != 0 {SUPERVISOR_DATA} else {USER_DATA};
         Ok(self.mem.read_byte(address_space, address))
