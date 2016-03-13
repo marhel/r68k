@@ -2012,6 +2012,7 @@ mod tests {
     // Put qc for TRAPV here
     // Put qc for TST here
     // Put qc for UNLK here
+    qc!(MASK_OUT_Y, OP_UNLK_32, qc_link_32);
 
     macro_rules! core_eq {
         ($left:ident , $right:ident . $field:ident [ $index:expr ]) => ({
